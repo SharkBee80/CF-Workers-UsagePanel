@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>UsagePanel 管理面板</title>
+	<link rel="icon"
+		href="https://cf-assets.www.cloudflare.com/dzlvafdwdttg/5uhbWfhjepEoUiM9phzhgJ/9658369030266cde9e35a3c5d4e4beb2/cloud-upload.svg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--primary: #6366f1;
+			--primary-glow: rgba(99, 102, 241, 0.4);
+			--accent: #a855f7;
+			--background: #0f172a;
+			--card-bg: rgba(30, 41, 59, 0.7);
+			--text-main: #f8fafc;
+			--text-muted: #94a3b8;
+			--stroke: rgba(255, 255, 255, 0.08);
+			--danger: #ef4444;
+			--heading-grad: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+			--item-bg: rgba(255, 255, 255, 0.03);
+			--footer-color: rgba(255, 255, 255, 0.2);
+			--footer-hover: rgba(255, 255, 255, 0.4);
+			--track-bg: rgba(0, 0, 0, 0.2);
+			--input-bg: rgba(0, 0, 0, 0.2);
+		}
+
+		:root.light-mode {
+			--primary: #4f46e5;
+			--primary-glow: rgba(79, 70, 229, 0.2);
+			--accent: #9333ea;
+			--background: #f1f5f9;
+			--card-bg: rgba(255, 255, 255, 0.8);
+			--text-main: #0f172a;
+			--text-muted: #64748b;
+			--stroke: rgba(0, 0, 0, 0.1);
+			--danger: #dc2626;
+			--heading-grad: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+			--item-bg: rgba(0, 0, 0, 0.03);
+			--footer-color: rgba(15, 23, 42, 0.4);
+			--footer-hover: var(--primary);
+			--track-bg: rgba(0, 0, 0, 0.08);
+			--input-bg: rgba(255, 255, 255, 0.8);
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			font-family: 'Outfit', sans-serif;
+			background-color: var(--background);
+			background-image:
+				radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+				radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+			background-attachment: fixed;
+			color: var(--text-main);
+			min-height: 100vh;
+			padding: 1.5rem;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.top-nav {
+			width: 100%;
+			max-width: 680px;
+			display: flex;
+			justify-content: flex-end;
+			gap: 1rem;
+			margin-bottom: 1rem;
+			animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		.nav-btn {
+			padding: 0.6rem 1.2rem;
+			background: var(--card-bg);
+			backdrop-filter: blur(12px);
+			-webkit-backdrop-filter: blur(12px);
+			border: 1px solid var(--stroke);
+			border-radius: 12px;
+			color: var(--text-main);
+			font-family: 'Outfit', sans-serif;
+			font-size: 0.9rem;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.nav-btn:hover {
+			background: rgba(255, 255, 255, 0.1);
+			transform: translateY(-2px);
+			border-color: var(--primary);
+		}
+
+		.nav-btn.logout:hover {
+			border-color: var(--danger);
+			color: var(--danger);
+		}
+
+		.container {
+			width: 100%;
+			max-width: 680px;
+			display: flex;
+			flex-direction: column;
+			gap: 1.5rem;
+			animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		.glass-card {
+			background: var(--card-bg);
+			backdrop-filter: blur(24px);
+			-webkit-backdrop-filter: blur(24px);
+			border: 1px solid var(--stroke);
+			border-radius: 24px;
+			padding: 2rem;
+			box-shadow:
+				0 25px 50px -12px rgba(0, 0, 0, 0.5),
+				0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+		}
+
+		header {
+			margin-bottom: 1.5rem;
+		}
+
+		h1,
+		h2 {
+			font-size: 1.5rem;
+			font-weight: 700;
+			background: var(--heading-grad);
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+			margin-bottom: 1rem;
+			letter-spacing: -0.01em;
+		}
+
+		.module-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1.5rem;
+		}
+
+		.module-header h2 {
+			margin-bottom: 0;
+		}
+
+		.add-btn {
+			padding: 0.6rem 1.2rem;
+			background: linear-gradient(135deg, var(--primary), var(--accent));
+			border: none;
+			border-radius: 12px;
+			color: white;
+			font-family: 'Outfit', sans-serif;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+
+		.add-btn:hover {
+			transform: scale(1.05);
+			box-shadow: 0 8px 20px var(--primary-glow);
+		}
+
+		/* Usage Section Styles (from homepage) */
+		.usage-section {
+			margin-bottom: 2rem;
+			position: relative;
+		}
+
+		.usage-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-end;
+			margin-bottom: 1rem;
+		}
+
+		.label {
+			font-size: 0.9rem;
+			color: var(--text-muted);
+			font-weight: 500;
+		}
+
+		.percentage {
+			font-family: 'Outfit', monospace;
+			font-size: 1.25rem;
+			font-weight: 600;
+			color: var(--gradient-color, var(--text-main));
+			text-shadow: 0 0 20px var(--gradient-color-shadow, var(--primary-glow));
+			transition: color 0.6s ease, text-shadow 0.6s ease;
+		}
+
+		.progress-track {
+			background: var(--track-bg);
+			border: 1px solid var(--stroke);
+			border-radius: 999px;
+			height: 14px;
+			overflow: hidden;
+			position: relative;
+		}
+
+		.progress-bar {
+			height: 100%;
+			background: linear-gradient(90deg, #10b981 0%, #eab308 50%, #ef4444 100%);
+			background-size: var(--bg-size, 100%);
+			background-position: left;
+			border-radius: 999px;
+			width: 0%;
+			transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.progress-bar::after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+			transform: translateX(-100%);
+			animation: shimmer 2.5s infinite;
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 1rem;
+			margin-top: 1.5rem;
+		}
+
+		.mini-card {
+			background: var(--item-bg);
+			border: 1px solid var(--stroke);
+			border-radius: 16px;
+			padding: 1rem 1.25rem;
+			display: flex;
+			align-items: center;
+			gap: 1.25rem;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		.mini-card:hover {
+			background: rgba(99, 102, 241, 0.08);
+			transform: translateY(-4px);
+			border-color: var(--primary);
+			box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+		}
+
+		.mini-icon {
+			font-size: 1.75rem;
+			margin-bottom: 0;
+			line-height: 1;
+		}
+
+		.mini-info {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+		}
+
+		.mini-label {
+			font-size: 0.7rem;
+			text-transform: uppercase;
+			color: var(--text-muted);
+			margin-bottom: 0;
+			letter-spacing: 0.05em;
+			font-weight: 500;
+		}
+
+		.mini-value {
+			font-size: 1.25rem;
+			font-weight: 700;
+			color: var(--text-main);
+			line-height: 1.2;
+		}
+
+		.total-text {
+			text-align: right;
+			font-size: 0.8rem;
+			color: var(--text-muted);
+			margin-top: 0.5rem;
+		}
+
+		/* Account List Styles */
+		.account-list {
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		.account-item {
+			background: var(--item-bg);
+			border: 1px solid var(--stroke);
+			border-radius: 20px;
+			padding: 1.5rem;
+			display: flex;
+			flex-direction: column;
+			gap: 1.25rem;
+			transition: all 0.3s ease;
+		}
+
+		.account-item:hover {
+			border-color: rgba(99, 102, 241, 0.3);
+			background: rgba(99, 102, 241, 0.02);
+		}
+
+		.account-info {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.account-name {
+			font-weight: 600;
+			font-size: 1.1rem;
+			color: var(--text-main);
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.account-id {
+			font-size: 0.8rem;
+			color: var(--text-muted);
+			font-family: monospace;
+		}
+
+		.delete-btn {
+			padding: 0.5rem 1rem;
+			background: rgba(239, 68, 68, 0.1);
+			border: 1px solid rgba(239, 68, 68, 0.2);
+			border-radius: 10px;
+			color: #fca5a5;
+			font-size: 0.8rem;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+
+		.delete-btn:hover {
+			background: var(--danger);
+			color: white;
+			border-color: var(--danger);
+			box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+		}
+
+		/* Modal Styles */
+		.modal-overlay {
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: rgba(0, 0, 0, 0.6);
+			backdrop-filter: blur(8px);
+			display: none;
+			justify-content: center;
+			align-items: center;
+			z-index: 2000;
+			animation: fadeIn 0.3s ease;
+		}
+
+		.modal-overlay.active {
+			display: flex;
+		}
+
+		.modal {
+			background: var(--card-bg);
+			backdrop-filter: blur(24px);
+			border: 1px solid var(--stroke);
+			border-radius: 24px;
+			padding: 2rem;
+			width: 100%;
+			max-width: 400px;
+			box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+			animation: modalSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		.modal h3 {
+			margin-bottom: 1.5rem;
+			text-align: center;
+		}
+
+		.input-group {
+			margin-bottom: 1rem;
+		}
+
+		.input-group label {
+			display: block;
+			font-size: 0.85rem;
+			color: var(--text-muted);
+			margin-bottom: 0.5rem;
+		}
+
+		.input-group input {
+			width: 100%;
+			padding: 0.75rem 1rem;
+			background: var(--input-bg);
+			border: 1px solid var(--stroke);
+			border-radius: 12px;
+			color: var(--text-main);
+			outline: none;
+			transition: border-color 0.3s;
+		}
+
+		.input-group input:focus {
+			border-color: var(--primary);
+		}
+
+		.modal-actions {
+			display: flex;
+			gap: 1rem;
+			margin-top: 1.5rem;
+		}
+
+		.modal-btn {
+			flex: 1;
+			padding: 0.75rem;
+			border-radius: 12px;
+			cursor: pointer;
+			font-weight: 600;
+			border: none;
+			transition: all 0.3s;
+		}
+
+		.modal-btn.cancel {
+			background: rgba(255, 255, 255, 0.05);
+			color: var(--text-main);
+		}
+
+		.modal-btn.confirm {
+			background: linear-gradient(135deg, var(--primary), var(--accent));
+			color: white;
+		}
+
+		.modal-btn:hover {
+			transform: translateY(-2px);
+		}
+
+		.toast {
+			position: fixed;
+			bottom: 2rem;
+			right: 2rem;
+			background: linear-gradient(135deg, var(--primary), var(--accent));
+			color: white;
+			padding: 1rem 1.5rem;
+			border-radius: 12px;
+			box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+			z-index: 3000;
+			opacity: 0;
+			visibility: hidden;
+			transform: translateX(30px) translateY(30px);
+			transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		.toast.active {
+			opacity: 1;
+			visibility: visible;
+			transform: translateX(0) translateY(0);
+		}
+
+		@keyframes slideUp {
+			from {
+				opacity: 0;
+				transform: translateY(20px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes slideDown {
+			from {
+				opacity: 0;
+				transform: translateY(-20px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+			}
+
+			to {
+				opacity: 1;
+			}
+		}
+
+		@keyframes modalSlideUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px) scale(0.95);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0) scale(1);
+			}
+		}
+
+		@keyframes shimmer {
+			100% {
+				transform: translateX(100%);
+			}
+		}
+
+		.loading-spinner {
+			width: 32px;
+			height: 32px;
+			border: 3px solid rgba(255, 255, 255, 0.1);
+			border-top-color: var(--primary);
+			border-radius: 50%;
+			animation: spin 1s linear infinite;
+		}
+
+		@keyframes spin {
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		.loading-wrap {
+			display: flex;
+			justify-content: center;
+			padding: 3rem;
+		}
+
+		.footer {
+			margin-top: 2.5rem;
+			text-align: center;
+			font-size: 0.75rem;
+			color: var(--footer-color);
+			transition: color 0.3s;
+		}
+
+		.footer:hover {
+			color: var(--footer-hover);
+		}
+
+		a.footer {
+			color: inherit;
+			text-decoration: none;
+		}
+
+		a.footer:hover {
+			text-decoration: underline;
+		}
+
+		/* ============ 移动端响应式布局 ============ */
+		@media (max-width: 768px) {
+			body {
+				padding: 1rem;
+			}
+
+			.top-nav {
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin-bottom: 1.5rem;
+			}
+
+			.nav-btn {
+				padding: 0.5rem 0.8rem;
+				font-size: 0.8rem;
+				border-radius: 10px;
+				flex: 1;
+				min-width: calc(50% - 0.25rem);
+				justify-content: center;
+			}
+
+			.nav-btn svg {
+				width: 16px;
+				height: 16px;
+			}
+
+			.container {
+				gap: 1.5rem;
+			}
+
+			.glass-card {
+				padding: 1.5rem;
+				border-radius: 20px;
+			}
+
+			h1,
+			h2 {
+				font-size: 1.25rem;
+				margin-bottom: 1rem;
+			}
+
+			.module-header {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 1rem;
+				margin-bottom: 1.5rem;
+			}
+
+			.add-btn {
+				width: 100%;
+				padding: 0.7rem 1rem;
+			}
+
+			.stats-grid {
+				grid-template-columns: 1fr;
+				gap: 0.75rem;
+				margin-top: 1rem;
+			}
+
+			.mini-card {
+				padding: 1rem;
+				gap: 1rem;
+			}
+
+			.mini-icon {
+				font-size: 1.5rem;
+			}
+
+			.mini-label {
+				font-size: 0.65rem;
+			}
+
+			.mini-value {
+				font-size: 1.1rem;
+			}
+
+			.account-item {
+				padding: 1.25rem;
+				border-radius: 16px;
+				gap: 1rem;
+			}
+
+			.account-info {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 1rem;
+			}
+
+			.delete-btn {
+				width: 100%;
+				text-align: center;
+				padding: 0.6rem 1rem;
+			}
+
+			.usage-header {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 0.5rem;
+			}
+
+			.percentage {
+				font-size: 1.1rem;
+			}
+
+			.modal {
+				max-width: calc(100% - 2rem);
+				padding: 1.5rem;
+				border-radius: 20px;
+			}
+
+			.modal h3 {
+				font-size: 1.1rem;
+				margin-bottom: 1.25rem;
+			}
+
+			.input-group {
+				margin-bottom: 0.875rem;
+			}
+
+			.input-group input {
+				padding: 0.65rem 0.875rem;
+				font-size: 0.9rem;
+			}
+
+			.modal-actions {
+				gap: 0.75rem;
+				margin-top: 1.25rem;
+			}
+
+			.modal-btn {
+				padding: 0.65rem;
+				font-size: 0.9rem;
+			}
+
+			.toast {
+				bottom: 1rem;
+				right: 1rem;
+				left: 1rem;
+				padding: 0.875rem 1.25rem;
+				font-size: 0.875rem;
+				border-radius: 10px;
+			}
+
+			.footer {
+				margin-top: 2rem;
+				font-size: 0.7rem;
+			}
+
+			.total-text {
+				font-size: 0.75rem;
+			}
+
+			.account-id {
+				font-size: 0.75rem;
+				word-break: break-all;
+			}
+		}
+
+		/* 超小屏幕优化 */
+		@media (max-width: 420px) {
+			body {
+				padding: 0.75rem;
+			}
+
+			.glass-card {
+				padding: 1.25rem;
+				border-radius: 18px;
+			}
+
+			h1,
+			h2 {
+				font-size: 1.1rem;
+			}
+
+			.nav-btn {
+				min-width: 100%;
+				font-size: 0.75rem;
+			}
+
+			.stats-grid {
+				gap: 0.5rem;
+			}
+
+			.mini-card {
+				padding: 0.875rem;
+			}
+
+			.account-item {
+				padding: 1rem;
+			}
+
+			.modal {
+				padding: 1.25rem;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<div class="top-nav">
+		<button class="nav-btn" onclick="toggleTheme()" id="theme-toggle">
+			<svg id="sun-icon" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none"
+				stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<circle cx="12" cy="12" r="5"></circle>
+				<line x1="12" y1="1" x2="12" y2="3"></line>
+				<line x1="12" y1="21" x2="12" y2="23"></line>
+				<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+				<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+				<line x1="1" y1="12" x2="3" y2="12"></line>
+				<line x1="21" y1="12" x2="23" y2="12"></line>
+				<line x1="4.22" y1="18.36" x2="5.64" y2="19.78"></line>
+				<line x1="18.36" y1="4.22" x2="19.78" y2="5.64"></line>
+			</svg>
+			<svg id="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+				stroke-linecap="round" stroke-linejoin="round">
+				<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+			</svg>
+			<span id="theme-text">切换显示模式</span>
+		</button>
+	</div>
+
+	<div class="container">
+		<!-- <div class="glass-card">
+			<h1>Workers/Pages 请求使用情况</h1>
+			<div id="summary-content">
+				<div class="loading-wrap">
+					<div class="loading-spinner"></div>
+				</div>
+			</div>
+		</div> -->
+
+		<div class="glass-card">
+			<div class="module-header">
+				<h2>☁️ Cloudflare 账号管理</h2>
+				<!-- <button class="add-btn" onclick="openAddModal()">添加账号</button> -->
+			</div>
+			<div id="config-content">
+				<div class="loading-wrap">
+					<div class="loading-spinner"></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="footer">
+			由 <a xhref="https://github.com/cmliu/CF-Workers-UsagePanel" target="_blank" rel="noopener"
+				class="footer">CF-Workers-UsagePanel</a> 强力驱动
+		</div>
+	</div>
+
+	<div class="toast" id="toast"></div>
+
+	<script>
+		const X_API_TOKEN = () => new Date().getTime();
+
+		function initTheme() {
+			const savedTheme = localStorage.getItem('theme');
+			const systemLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+			if (savedTheme === 'light' || (!savedTheme && systemLight)) {
+				document.documentElement.classList.add('light-mode');
+			}
+			updateThemeIcons();
+		}
+
+		function toggleTheme() {
+			const isLight = document.documentElement.classList.toggle('light-mode');
+			localStorage.setItem('theme', isLight ? 'light' : 'dark');
+			updateThemeIcons();
+		}
+
+		function updateThemeIcons() {
+			const isLight = document.documentElement.classList.contains('light-mode');
+			document.getElementById('sun-icon').style.display = isLight ? 'none' : 'block';
+			document.getElementById('moon-icon').style.display = isLight ? 'block' : 'none';
+		}
+
+		initTheme();
+
+		function showToast(msg) {
+			const toast = document.getElementById('toast');
+			toast.textContent = msg;
+			toast.classList.add('active');
+			setTimeout(() => toast.classList.remove('active'), 3000);
+		}
+
+		// 根据百分比计算颜色（绿 -> 黄 -> 红）
+		function getGradientColor(percent) {
+			percent = Math.max(0, Math.min(100, percent));
+
+			let r, g, b;
+
+			if (percent <= 50) {
+				// 绿色 (16, 185, 129) 到 黄色 (234, 179, 8)
+				const t = percent / 50;
+				r = Math.round(16 + (234 - 16) * t);
+				g = Math.round(185 + (179 - 185) * t);
+				b = Math.round(129 - 129 * t);
+			} else {
+				// 黄色 (234, 179, 8) 到 红色 (239, 68, 68)
+				const t = (percent - 50) / 50;
+				r = Math.round(234 + (239 - 234) * t);
+				g = Math.round(179 - 179 * t);
+				b = Math.round(8 + (68 - 8) * t);
+			}
+
+			return `rgb(${r}, ${g}, ${b})`;
+		}
+
+		// 获取对应百分比的色阴影
+		function getGradientShadow(percent) {
+			const color = getGradientColor(percent);
+			const rgb = color.match(/\\d+/g);
+			return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.4)`;
+		}
+
+		// 应用颜色到进度条容器
+		function applyGradientColor(container, percent) {
+			const color = getGradientColor(percent);
+			const shadow = getGradientShadow(percent);
+			container.style.setProperty('--gradient-color', color);
+			container.style.setProperty('--gradient-color-shadow', `0 0 20px ${shadow}`);
+
+			// 设置进度条背景大小，让渐变正确显示
+			const bar = container.querySelector('.progress-bar');
+			if (bar && percent > 0) {
+				const bgSize = (100 / percent) * 100;
+				bar.style.setProperty('--bg-size', `${bgSize}%`);
+			}
+		}
+
+		// async function fetchSummary() {
+		// 	const container = document.getElementById('summary-content');
+		// 	try {
+		// 		const res = await fetch('./admin/usage.json?t=' + Date.now());
+		// 		const data = await res.json();
+
+		// 		const total = data.total || 0;
+		// 		const max = data.max || 100000;
+		// 		const percent = Math.min((total / max) * 100, 100).toFixed(1);
+
+		// 		container.innerHTML = `
+		//                 <div class="usage-section">
+		//                     <div class="usage-header">
+		//                         <span class="label">总请求占比</span>
+		//                         <span class="percentage">${percent}%</span>
+		//                     </div>
+		//                     <div class="progress-track">
+		//                         <div class="progress-bar" style="width: ${percent}%"></div>
+		//                     </div>
+		//                     <div class="total-text">
+		//                         ${total.toLocaleString()} / ${max.toLocaleString()} 总计请求
+		//                     </div>
+		//                 </div>
+		//                 <div class="stats-grid">
+		//                     <div class="mini-card">
+		//                         <div class="mini-icon">🔶</div>
+		//                         <div class="mini-info">
+		//                             <div class="mini-label">Workers</div>
+		//                             <div class="mini-value">${(data.workers || 0).toLocaleString()}</div>
+		//                         </div>
+		//                     </div>
+		//                     <div class="mini-card">
+		//                         <div class="mini-icon">⚡️</div>
+		//                         <div class="mini-info">
+		//                             <div class="mini-label">Pages</div>
+		//                             <div class="mini-value">${(data.pages || 0).toLocaleString()}</div>
+		//                         </div>
+		//                     </div>
+		//                 </div>
+		//             `;
+
+		// 		// 应用颜色到百分数
+		// 		const usageSection = container.querySelector('.usage-section');
+		// 		applyGradientColor(usageSection, percent);
+		// 	} catch (err) {
+		// 		container.innerHTML = '<div style="color: var(--danger)">加载汇总数据失败</div>';
+		// 	}
+		// }
+
+		async function fetchConfig() {
+			const container = document.getElementById('config-content');
+			try {
+				const res = await fetch(`/api?q=all`, { headers: { 'X-Api-Token': X_API_TOKEN() } });
+				const data = await res.json();
+
+				if (data.length === 0) {
+					container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 2rem;">暂无账号，请在环境变量添加</div>';
+					return;
+				}
+
+				container.innerHTML = '<div class="account-list">' + data.map(acc => setItem(acc)).join('') + '</div>';
+			} catch (err) {
+				console.error(err);
+				container.innerHTML = '<div style="color: var(--danger)">加载详情数据失败</div>';
+			}
+		}
+
+		async function refresh(index) {
+			const item = document.getElementById(`item_${index}`);
+			try {
+				const res = await fetch(`/api?q=${index}`, { headers: { 'X-Api-Token': X_API_TOKEN() } });
+				const data = await res.json();
+				item.outerHTML = setItem(data);
+			} catch (err) {
+				console.error(err);
+				item.innerHTML = setItem({}, { index, error: err });
+			}
+		}
+
+		function setItem(acc, wrong = { index: null, error: null }) {
+			const usage = acc || {};
+			const nameIndex = usage.index || wrong.index;
+			const name = usage.name || ('账号' + (nameIndex ? nameIndex + 1 : '未知'));
+			const total = usage.total || 0;
+			const max = usage.max || 100000;
+			const percent = Math.min((total / max) * 100, 100).toFixed(1);
+			const updateTime = usage.UpdateTime ? new Date(usage.UpdateTime).toLocaleString() : '从未更新';
+			const percentColor = getGradientColor(percent);
+			const bgSize = percent > 0 ? (100 / percent) * 100 : 100;
+
+			return `
+				<div class="account-item" id="item_${usage.index}">
+						<div class="account-info">
+								<div>
+										<div class="account-name">🔑 ${name}</div>
+										<div class="account-id">${usage.error ? `⚠️ ${usage.error}` : wrong.error ? `⚠️ ${wrong.error}` : usage.AccountID ? `🔒 AccountID: ${usage.AccountID}` : `📧 Email: ${usage.Email}`}</div>}
+										<div class="account-id" style="margin-top: 4px; opacity: 0.8;">🕒 更新时间: ${updateTime}</div>
+								</div>
+						<button class="delete-btn" onclick="refresh(${usage.index})">刷新</button>
+						</div>
+						<div class="usage-section" style="margin-bottom: 0">
+								<div class="usage-header">
+										<span class="label">请求使用情况: ${total.toLocaleString()} / ${max.toLocaleString()} <b style="color: ${percentColor}; margin-left: 4px;">${percent}%</b></span>
+										<span class="label" style="font-size: 0.8rem; font-variant-numeric: tabular-nums;">
+												W: ${(usage.workers || 0).toLocaleString()} | P: ${(usage.pages || 0).toLocaleString()}
+										</span>
+								</div>
+								<div class="progress-track" style="height: 8px">
+										<div class="progress-bar" style="width: ${percent}%; --bg-size: ${bgSize}%"></div>
+								</div>
+						</div>
+				</div>
+			`;
+		}
+
+		// 初始加载
+		// fetchSummary().then(() => fetchConfig());
+		fetchConfig();
+	</script>
+</body>
+
+</html>
